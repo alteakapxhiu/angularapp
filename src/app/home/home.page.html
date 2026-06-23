@@ -1,0 +1,90 @@
+<ion-header [translucent]="true">
+  <ion-toolbar color="primary">
+    <ion-title>Restaurant Menu</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="openCreate()">
+        <ion-icon slot="icon-only" name="add-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+  <ion-toolbar color="primary">
+    <ion-searchbar
+      [(ngModel)]="searchQuery"
+      (ionInput)="onSearch($event)"
+      (ionClear)="clearSearch()"
+      placeholder="Search by name…"
+      debounce="200"
+      animated>
+    </ion-searchbar>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+
+  <!-- Category filter chips -->
+  <div class="category-chips">
+    <ion-chip
+      *ngFor="let cat of categories"
+      [color]="activeCategory === cat.value ? 'primary' : 'medium'"
+      [outline]="activeCategory !== cat.value"
+      (click)="selectCategory(cat.value)">
+      {{ cat.label }}
+    </ion-chip>
+  </div>
+
+  <!-- Empty state -->
+  <div class="empty-state" *ngIf="filtered.length === 0">
+    <ion-icon name="restaurant-outline" size="large"></ion-icon>
+    <p>No items found</p>
+    <ion-button fill="outline" (click)="openCreate()">Add First Item</ion-button>
+  </div>
+
+  <!-- Menu list -->
+  <ion-list *ngIf="filtered.length > 0">
+    <ion-item-sliding *ngFor="let item of filtered">
+      <ion-item (click)="openEdit(item)" button detail>
+        <ion-thumbnail slot="start" *ngIf="item.imageUrl">
+          <img [src]="item.imageUrl" [alt]="item.name" />
+        </ion-thumbnail>
+        <ion-icon
+          *ngIf="!item.imageUrl"
+          slot="start"
+          name="restaurant-outline"
+          class="item-icon">
+        </ion-icon>
+        <ion-label>
+          <h2>{{ item.name }}</h2>
+          <p>{{ item.description }}</p>
+          <ion-note class="item-meta">
+            <ion-badge [color]="categoryColor(item.category)">{{ item.category }}</ion-badge>
+            <span *ngIf="item.preparationTime" class="prep-time">
+              <ion-icon name="time-outline"></ion-icon> {{ item.preparationTime }} min
+            </span>
+          </ion-note>
+        </ion-label>
+        <div slot="end" class="item-end">
+          <span class="price">€{{ item.price | number:'1.2-2' }}</span>
+          <ion-badge [color]="item.available ? 'success' : 'danger'" class="avail-badge">
+            {{ item.available ? 'Available' : 'Unavailable' }}
+          </ion-badge>
+        </div>
+      </ion-item>
+
+      <ion-item-options side="end">
+        <ion-item-option color="primary" (click)="openEdit(item)">
+          <ion-icon slot="icon-only" name="create-outline"></ion-icon>
+        </ion-item-option>
+        <ion-item-option color="danger" (click)="confirmDelete(item)">
+          <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+        </ion-item-option>
+      </ion-item-options>
+    </ion-item-sliding>
+  </ion-list>
+
+</ion-content>
+
+<ion-fab vertical="bottom" horizontal="end" slot="fixed">
+  <ion-fab-button (click)="openCreate()" color="primary">
+    <ion-icon name="add"></ion-icon>
+  </ion-fab-button>
+</ion-fab>

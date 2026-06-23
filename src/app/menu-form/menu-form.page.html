@@ -1,0 +1,123 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-button (click)="cancel()">
+        <ion-icon slot="icon-only" name="arrow-back-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>{{ isEdit ? 'Edit Item' : 'New Item' }}</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="submit()" [disabled]="form.invalid">
+        <ion-icon slot="icon-only" name="checkmark-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <form [formGroup]="form" (ngSubmit)="submit()">
+
+    <!-- Name -->
+    <ion-item [class.ion-invalid]="f['name'].invalid && f['name'].touched"
+              [class.ion-valid]="f['name'].valid">
+      <ion-label position="stacked">Name <ion-text color="danger">*</ion-text></ion-label>
+      <ion-input formControlName="name" placeholder="e.g. Margherita Pizza" clearInput></ion-input>
+      <ion-note slot="error">Name is required (min 2 chars)</ion-note>
+    </ion-item>
+
+    <!-- Category -->
+    <ion-item>
+      <ion-label position="stacked">Category <ion-text color="danger">*</ion-text></ion-label>
+      <ion-select formControlName="category" interface="popover">
+        <ion-select-option *ngFor="let cat of categories" [value]="cat">
+          {{ cat | titlecase }}
+        </ion-select-option>
+      </ion-select>
+    </ion-item>
+
+    <!-- Price -->
+    <ion-item [class.ion-invalid]="f['price'].invalid && f['price'].touched"
+              [class.ion-valid]="f['price'].valid">
+      <ion-label position="stacked">Price (€) <ion-text color="danger">*</ion-text></ion-label>
+      <ion-input
+        formControlName="price"
+        type="number"
+        min="0"
+        step="0.01"
+        placeholder="0.00">
+      </ion-input>
+      <ion-note slot="error">Enter a valid price (≥ 0)</ion-note>
+    </ion-item>
+
+    <!-- Available toggle -->
+    <ion-item>
+      <ion-label>Available</ion-label>
+      <ion-toggle formControlName="available" slot="end" color="success"></ion-toggle>
+    </ion-item>
+
+    <!-- Description -->
+    <ion-item>
+      <ion-label position="stacked">Description</ion-label>
+      <ion-textarea
+        formControlName="description"
+        placeholder="Short description for customers"
+        rows="3"
+        autoGrow>
+      </ion-textarea>
+    </ion-item>
+
+    <!-- Ingredients -->
+    <ion-item>
+      <ion-label position="stacked">Ingredients</ion-label>
+      <ion-input
+        formControlName="ingredients"
+        placeholder="e.g. tomato, mozzarella, basil">
+      </ion-input>
+    </ion-item>
+
+    <!-- Allergens -->
+    <ion-item>
+      <ion-label position="stacked">Allergens</ion-label>
+      <ion-input
+        formControlName="allergens"
+        placeholder="e.g. gluten, milk, nuts">
+      </ion-input>
+    </ion-item>
+
+    <!-- Preparation Time -->
+    <ion-item>
+      <ion-label position="stacked">Preparation Time (min)</ion-label>
+      <ion-input
+        formControlName="preparationTime"
+        type="number"
+        min="0"
+        placeholder="e.g. 15">
+      </ion-input>
+    </ion-item>
+
+    <!-- Image URL -->
+    <ion-item>
+      <ion-label position="stacked">Image URL</ion-label>
+      <ion-input
+        formControlName="imageUrl"
+        placeholder="Optional image path or URL">
+      </ion-input>
+    </ion-item>
+
+    <!-- Preview image if set -->
+    <div class="img-preview" *ngIf="f['imageUrl'].value">
+      <img [src]="f['imageUrl'].value" alt="Preview" />
+    </div>
+
+    <div class="form-actions">
+      <ion-button expand="block" type="submit" [disabled]="form.invalid">
+        <ion-icon slot="start" name="{{ isEdit ? 'save-outline' : 'add-circle-outline' }}"></ion-icon>
+        {{ isEdit ? 'Save Changes' : 'Add to Menu' }}
+      </ion-button>
+      <ion-button expand="block" fill="outline" color="medium" (click)="cancel()">
+        Cancel
+      </ion-button>
+    </div>
+
+  </form>
+</ion-content>
